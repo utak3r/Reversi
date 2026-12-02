@@ -1,0 +1,53 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Export Game (Release)",
+      "type": "shell",
+      "command": "if (-not (Test-Path build_reversi_release)) { & 'c:\\Users\\piotr\\devel\\CMake\\bin\\cmake.exe' --preset release; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }; & 'c:\\Users\\piotr\\devel\\CMake\\bin\\cmake.exe' --build --preset release --target export_game",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": ["$msCompile"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Build Debug DLL",
+      "type": "shell",
+      "command": "if (-not (Test-Path build_reversi)) { & 'c:\\Users\\piotr\\devel\\CMake\\bin\\cmake.exe' --preset debug; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }; & 'c:\\Users\\piotr\\devel\\CMake\\bin\\cmake.exe' --build --preset debug --target reversi_ai",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": ["$msCompile"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Run C++ Tests",
+      "type": "shell",
+      "command": "& 'c:\\Users\\piotr\\devel\\CMake\\bin\\ctest.exe' --preset test",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    }
+  ]
+}
