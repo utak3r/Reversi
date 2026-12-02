@@ -1,0 +1,1 @@
+& cmake.exe --build --preset debug --target export_game

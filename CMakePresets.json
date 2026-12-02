@@ -1,0 +1,58 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "debug",
+      "displayName": "Windows x64 (Godot template_debug)",
+      "generator": "Visual Studio 17 2022",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build_reversi",
+      "cacheVariables": {
+        "GODOTCPP_TARGET": "template_debug"
+      }
+    },
+    {
+      "name": "release",
+      "displayName": "Windows x64 (Godot template_release)",
+      "generator": "Visual Studio 17 2022",
+      "architecture": {
+        "value": "x64",
+        "strategy": "set"
+      },
+      "binaryDir": "${sourceDir}/build_reversi_release",
+      "cacheVariables": {
+        "GODOTCPP_TARGET": "template_release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug",
+      "displayName": "Build template_debug (MSVC Release /O2)",
+      "configurePreset": "debug",
+      "configuration": "Release",
+      "jobs": 0
+    },
+    {
+      "name": "release",
+      "displayName": "Build template_release (MSVC Release /O2)",
+      "configurePreset": "release",
+      "configuration": "Release",
+      "jobs": 0
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "test",
+      "displayName": "Run C++ AI unit tests",
+      "configurePreset": "debug",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    }
+  ]
+}
