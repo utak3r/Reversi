@@ -1,0 +1,48 @@
+# CMake / Visual Studio / Native build directories
+build/
+build_*/
+out/
+CMakeUserPresets.json
+.vs/
+*.user
+*.suo
+*.sln.docstates
+*.pdb
+*.ilk
+*.exp
+*.obj
+*.o
+
+# Godot 4 generated caches & exports
+.godot/
+project/.godot/
+game_release_build/
+*.tmp
+*.translation
+.export_credentials.cfg
+
+# Built GDExtension binaries (keep project/bin/*.gdextension)
+project/bin/*.dll
+project/bin/*.lib
+project/bin/*.so
+project/bin/*.dylib
+project/bin/*.wasm
+project/bin/*.framework/
+
+# Uncompressed source audio WAVs (game uses .ogg files)
+project/sounds/*.wav
+project/sounds/*.wav.import
+
+# Python virtual environment & bytecode
+.venv/
+__pycache__/
+*.py[cod]
+
+# Editor / IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+Desktop.ini
+.DS_Store
