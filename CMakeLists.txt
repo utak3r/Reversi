@@ -45,12 +45,17 @@ else()
     target_compile_options(reversi_ai PRIVATE -Wall -Wextra)
 endif()
 
-get_target_property(GODOTCPP_SUFFIX godot-cpp GODOTCPP_SUFFIX)
+if(GODOTCPP_TARGET STREQUAL "template_release")
+    set(REVERSI_AI_OUTPUT_NAME "reversi_ai.release.winx86_64")
+else()
+    set(REVERSI_AI_OUTPUT_NAME "reversi_ai.debug.winx86_64")
+endif()
+
 set_target_properties(reversi_ai PROPERTIES
     CXX_STANDARD 20
     CXX_STANDARD_REQUIRED ON
     CXX_EXTENSIONS OFF
-    OUTPUT_NAME "reversi_ai${GODOTCPP_SUFFIX}"
+    OUTPUT_NAME "${REVERSI_AI_OUTPUT_NAME}"
     LIBRARY_OUTPUT_DIRECTORY "$<1:${CMAKE_CURRENT_SOURCE_DIR}/project/bin>"
     RUNTIME_OUTPUT_DIRECTORY "$<1:${CMAKE_CURRENT_SOURCE_DIR}/project/bin>"
 )
