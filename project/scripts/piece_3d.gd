@@ -10,6 +10,9 @@ const LIFT_HEIGHT := 0.48
 const PLACE_DROP_HEIGHT := 0.35
 const PLACE_DURATION := 0.18
 const FLIP_DURATION := 0.36
+const CELEBRATE_LIFT_HEIGHT := 0.62
+const CELEBRATE_FLIP_DURATION := 0.54
+const BURN_DURATION := 0.65
 const RADIAL_SEGMENTS := 48
 
 static var _cached_half_mesh: ArrayMesh = null
@@ -31,11 +34,26 @@ func setup(black_mat: Material, white_mat: Material, stone_seed: Vector3 = Vecto
 	_bottom_mesh.material_override = white_mat
 	_top_mesh.set_instance_shader_parameter("stone_seed", stone_seed)
 	_bottom_mesh.set_instance_shader_parameter("stone_seed", stone_seed + Vector3(7.3, 3.1, 11.9))
+	set_dissolve(0.0)
+
+
+func set_dissolve(value: float) -> void:
+	var v := clampf(value, 0.0, 1.0)
+	if _top_mesh != null:
+		_top_mesh.set_instance_shader_parameter("dissolve", v)
+	if _bottom_mesh != null:
+		_bottom_mesh.set_instance_shader_parameter("dissolve", v)
 
 
 func set_color_immediate(color: int, resting_y: float) -> void:
 	_cancel_tween()
 	current_color = color
+	visible = true
+	set_dissolve(0.0)
+	if _top_mesh != null:
+		_top_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if _bottom_mesh != null:
+		_bottom_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	position.y = resting_y
 	rotation = Vector3(0.0 if color == BoardState.BLACK else PI, 0.0, 0.0)
 
@@ -83,6 +101,57 @@ func animate_flip(new_color: int, resting_y: float, delay: float) -> Tween:
 	_active_tween.tween_callback(func() -> void:
 		rotation = Vector3(final_rot_x, 0.0, 0.0)
 		position.y = resting_y
+	)
+	return _active_tween
+
+
+func animate_celebrate_flip(resting_y: float, delay: float) -> Tween:
+	_cancel_tween()
+	var base_rot_x: float = 0.0 if current_color == BoardState.BLACK else PI
+	rotation = Vector3(base_rot_x, 0.0, 0.0)
+	position.y = resting_y
+	var half_dur: float = CELEBRATE_FLIP_DURATION * 0.5
+	var start_delay: float = maxf(delay, 0.0)
+
+	_active_tween = create_tween()
+	_active_tween.set_parallel(true)
+	_active_tween.tween_property(self, "position:y", resting_y + CELEBRATE_LIFT_HEIGHT, half_dur) \
+		.set_delay(start_delay) \
+		.set_trans(Tween.TRANS_QUAD) \
+		.set_ease(Tween.EASE_OUT)
+	_active_tween.tween_property(self, "position:y", resting_y, half_dur) \
+		.set_delay(start_delay + half_dur) \
+		.set_trans(Tween.TRANS_QUAD) \
+		.set_ease(Tween.EASE_IN)
+	_active_tween.tween_property(self, "rotation:x", base_rot_x + TAU, CELEBRATE_FLIP_DURATION) \
+		.set_delay(start_delay) \
+		.set_trans(Tween.TRANS_QUAD) \
+		.set_ease(Tween.EASE_IN_OUT)
+	_active_tween.set_parallel(false)
+	_active_tween.tween_callback(func() -> void:
+		rotation = Vector3(base_rot_x, 0.0, 0.0)
+		position.y = resting_y
+	)
+	return _active_tween
+
+
+func animate_burn_dissolve(delay: float) -> Tween:
+	_cancel_tween()
+	var start_delay: float = maxf(delay, 0.0)
+	set_dissolve(0.0)
+
+	_active_tween = create_tween()
+	if start_delay > 0.0:
+		_active_tween.tween_interval(start_delay)
+	_active_tween.tween_method(set_dissolve, 0.0, 1.0, BURN_DURATION) \
+		.set_trans(Tween.TRANS_SINE) \
+		.set_ease(Tween.EASE_IN_OUT)
+	_active_tween.tween_callback(func() -> void:
+		visible = false
+		if _top_mesh != null:
+			_top_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if _bottom_mesh != null:
+			_bottom_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	)
 	return _active_tween
 

@@ -17,6 +17,7 @@ uniform float clearcoat_amount : hint_range(0.0, 1.0) = 0.88;
 uniform float clearcoat_rough : hint_range(0.02, 0.4) = 0.08;
 
 instance uniform vec3 stone_seed = vec3(0.0, 0.0, 0.0);
+instance uniform float dissolve : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 v_local_pos;
 
@@ -97,4 +98,16 @@ void fragment() {
 	SPECULAR = 0.58;
 	CLEARCOAT = clearcoat_amount;
 	CLEARCOAT_ROUGHNESS = clearcoat_rough;
+
+	if (dissolve > 0.001) {
+		float burn_n = fbm(p * 1.65);
+		float threshold = dissolve * 1.15 - 0.05;
+		if (burn_n < threshold) {
+			discard;
+		}
+		float edge = 1.0 - smoothstep(0.0, 0.22, burn_n - threshold);
+		float glow_ramp = smoothstep(0.0, 0.25, dissolve) * (1.0 - smoothstep(0.75, 1.0, dissolve) * 0.35);
+		vec3 ember = mix(vec3(1.0, 0.42, 0.06), vec3(1.0, 0.92, 0.58), edge);
+		EMISSION = ember * (edge * 5.2 + glow_ramp * 1.5);
+	}
 }

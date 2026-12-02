@@ -36,6 +36,7 @@ var _pass_timer: float = 0.0
 func _ready() -> void:
 	board_view.square_clicked.connect(_on_square_clicked)
 	board_view.animation_finished.connect(_on_animation_finished)
+	board_view.victory_animation_finished.connect(_on_victory_animation_finished)
 	hud.restart_requested.connect(start_new_game)
 	hud.main_menu_requested.connect(_on_main_menu_requested)
 	AudioManager.play_gameplay_music()
@@ -212,7 +213,21 @@ func _enter_game_over() -> void:
 	board_view.clear_valid_moves()
 	var score := _state.get_score()
 	hud.update_scores(score.x, score.y)
-	hud.set_turn_text("Game Over")
+	if score.x > score.y:
+		hud.set_turn_text("Black Wins!")
+		board_view.play_victory_animation(BoardState.BLACK)
+	elif score.y > score.x:
+		hud.set_turn_text("White Wins!")
+		board_view.play_victory_animation(BoardState.WHITE)
+	else:
+		hud.set_turn_text("It's a Draw!")
+		hud.show_game_over(score.x, score.y)
+
+
+func _on_victory_animation_finished() -> void:
+	if _turn_state != TurnState.GAME_OVER:
+		return
+	var score := _state.get_score()
 	hud.show_game_over(score.x, score.y)
 
 

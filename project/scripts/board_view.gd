@@ -6,6 +6,7 @@ extends Node3D
 
 signal square_clicked(col: int, row: int)
 signal animation_finished()
+signal victory_animation_finished()
 
 const TILE_SIZE := 1.0
 const BOARD_SURFACE_Y := 0.0
@@ -17,6 +18,9 @@ const FLIP_START_OFFSET := 0.20
 const FLIP_WAVE_DELAY := 0.075
 # Total animation time = FLIP_START_OFFSET + (NUMBER_OF_PIECES_TO_FLIP - 1) * FLIP_WAVE_DELAY + FLIP_DURATION
 # FLIP_DURATION is defined in Piece3D class. 
+const VICTORY_FLIP_WAVE_DELAY := 0.03
+const VICTORY_BURN_STAGGER := 0.02
+const VICTORY_PAUSE_SEC := 1.0
 
 const PIECE_SCENE: PackedScene = preload("res://scenes/Piece3D.tscn")
 
@@ -168,6 +172,82 @@ func play_move_animation(col: int, row: int, player: int, flipped: Array[Vector2
 
 	if _pending_tweens == 0:
 		animation_finished.emit()
+
+
+func play_victory_animation(winner_color: int) -> void:
+	_anim_generation += 1
+	var gen := _anim_generation
+	_pending_tweens = 0
+	clear_valid_moves()
+
+	var winner_entries: Array[Dictionary] = []
+	var loser_entries: Array[Dictionary] = []
+	for sq: Vector2i in _pieces.keys():
+		var piece: Piece3D = _pieces[sq] as Piece3D
+		if piece == null or not is_instance_valid(piece):
+			continue
+		var dist_center := Vector2(float(sq.x) - 3.5, float(sq.y) - 3.5).length()
+		var entry := {"piece": piece, "dist": dist_center}
+		if piece.current_color == winner_color:
+			winner_entries.append(entry)
+		else:
+			loser_entries.append(entry)
+
+	if winner_entries.is_empty():
+		_start_victory_burn(loser_entries, gen)
+		return
+
+	var remaining := [winner_entries.size()]
+	var scheduled_sfx_rings: Dictionary = {}
+	for entry in winner_entries:
+		var piece: Piece3D = entry["piece"] as Piece3D
+		var ring := int(floor(float(entry["dist"])))
+		var delay := float(ring) * VICTORY_FLIP_WAVE_DELAY
+		if not scheduled_sfx_rings.has(ring):
+			scheduled_sfx_rings[ring] = true
+			_schedule_flip_sfx(delay, gen)
+		var tw := piece.animate_celebrate_flip(PIECE_RESTING_Y, delay)
+		tw.finished.connect(func() -> void:
+			if gen != _anim_generation:
+				return
+			remaining[0] -= 1
+			if remaining[0] <= 0:
+				_start_victory_burn(loser_entries, gen)
+		)
+
+
+func _start_victory_burn(loser_entries: Array[Dictionary], gen: int) -> void:
+	if gen != _anim_generation:
+		return
+	if loser_entries.is_empty():
+		_start_victory_pause(gen)
+		return
+
+	loser_entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return float(a["dist"]) < float(b["dist"])
+	)
+	var remaining := [loser_entries.size()]
+	for i in range(loser_entries.size()):
+		var piece: Piece3D = loser_entries[i]["piece"] as Piece3D
+		var delay := float(i) * VICTORY_BURN_STAGGER
+		var tw := piece.animate_burn_dissolve(delay)
+		tw.finished.connect(func() -> void:
+			if gen != _anim_generation:
+				return
+			remaining[0] -= 1
+			if remaining[0] <= 0:
+				_start_victory_pause(gen)
+		)
+
+
+func _start_victory_pause(gen: int) -> void:
+	if gen != _anim_generation:
+		return
+	var timer := get_tree().create_timer(VICTORY_PAUSE_SEC)
+	timer.timeout.connect(func() -> void:
+		if gen == _anim_generation:
+			victory_animation_finished.emit()
+	)
 
 
 func _init_materials() -> void:
