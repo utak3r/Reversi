@@ -19,6 +19,7 @@ project/.godot/
 project/scripts/build_info.gd
 project/scripts/build_info.gd.uid
 game_release_build/
+installer_output/
 *.tmp
 *.translation
 .export_credentials.cfg

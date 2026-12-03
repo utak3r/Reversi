@@ -19,6 +19,20 @@
       }
     },
     {
+      "label": "Package Installer (Release)",
+      "type": "shell",
+      "command": "if (-not (Test-Path build_reversi_release)) { & 'c:\\Users\\piotr\\devel\\CMake\\bin\\cmake.exe' --preset release; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }; & 'c:\\Users\\piotr\\devel\\CMake\\bin\\cmake.exe' --build --preset release --target package_installer",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "group": "build",
+      "problemMatcher": ["$msCompile"],
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared"
+      }
+    },
+    {
       "label": "Build Debug DLL",
       "type": "shell",
       "command": "if (-not (Test-Path build_reversi)) { & 'c:\\Users\\piotr\\devel\\CMake\\bin\\cmake.exe' --preset debug; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }; & 'c:\\Users\\piotr\\devel\\CMake\\bin\\cmake.exe' --build --preset debug --target reversi_ai",

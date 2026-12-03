@@ -98,3 +98,30 @@ add_custom_target(export_game
     COMMENT "Exporting Reversi (${GODOTCPP_TARGET}) to ${_GODOT_EXPORT_OUTPUT}"
     VERBATIM
 )
+
+# Windows x64 Inno Setup installer target (depends on release export_game).
+find_program(INNO_SETUP_COMPILER
+    NAMES ISCC iscc
+    HINTS
+        "C:/Program Files/Inno Setup 7"
+        "C:/Program Files (x86)/Inno Setup 6"
+        "C:/Program Files/Inno Setup 6"
+        "$ENV{LOCALAPPDATA}/Programs/Inno Setup 7"
+        "$ENV{LOCALAPPDATA}/Programs/Inno Setup 6"
+)
+
+if(INNO_SETUP_COMPILER AND GODOTCPP_TARGET STREQUAL "template_release")
+    add_custom_target(package_installer
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_SOURCE_DIR}/installer_output"
+        COMMAND "${CMAKE_COMMAND}"
+            "-DISCC_EXECUTABLE=${INNO_SETUP_COMPILER}"
+            "-DSOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
+            "-DPROJECT_GODOT=${CMAKE_CURRENT_SOURCE_DIR}/project/project.godot"
+            "-DBUILD_INFO_GD=${CMAKE_CURRENT_SOURCE_DIR}/project/scripts/build_info.gd"
+            "-DISS_FILE=${CMAKE_CURRENT_SOURCE_DIR}/installer/reversi.iss"
+            -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/package_installer.cmake"
+        DEPENDS export_game
+        COMMENT "Building Windows x64 Inno Setup installer"
+        VERBATIM
+    )
+endif()
