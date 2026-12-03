@@ -146,6 +146,16 @@ cmake --build --preset release --target export_game
 
 This stamps git build metadata into `project/scripts/build_info.gd`, compiles `reversi_ai.release.winx86_64.dll` into `project/bin/`, and exports `game_release_build/Reversi.exe`.
 
+### Packaging an installer with Inno Setup 7
+
+```powershell
+cmake --preset release
+cmake --build --preset release --target package_installer
+```
+
+This runs the full release export (`export_game`) and compiles [installer/reversi.iss](installer/reversi.iss) via `ISCC.exe`, producing `installer_output/Reversi-<version>-build<N>-win64-setup.exe`.
+
+
 ---
 
 ## License
