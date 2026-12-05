@@ -24,6 +24,8 @@ Reversi is a 3D implementation of the classic Othello board game featuring proce
 - **Procedural 3D visuals:** Lathe-turned marble stones with per-stone veining, inlaid wood grain shaders, soft studio reflections, SSAO, and a burn-dissolve victory animation.
 - **Audio & display settings:** Looping menu/gameplay music with crossfade, stone placement/flip SFX, native desktop resolution detection, and exclusive fullscreen support.
 
+*#MadeWithGodot*
+
 ---
 
 ## Screenshots
