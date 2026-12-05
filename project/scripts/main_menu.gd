@@ -104,9 +104,18 @@ func _build_main_panel(parent: Control) -> void:
 
 	vbox.add_child(_create_gold_divider())
 
+	var meta_box := VBoxContainer.new()
+	meta_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	meta_box.add_theme_constant_override("separation", 4)
+	vbox.add_child(meta_box)
+
 	var subtitle := _create_label(_get_version_label(), 17, COLOR_TEXT_GOLD)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vbox.add_child(subtitle)
+	meta_box.add_child(subtitle)
+
+	var copyright_label := _create_label("(c) 2026 Piotr 'utak3r' Borys", 14, COLOR_TEXT_MUTED)
+	copyright_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	meta_box.add_child(copyright_label)
 
 	vbox.add_child(_create_spacer(14))
 
